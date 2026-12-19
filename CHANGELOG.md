@@ -5,6 +5,10 @@ All notable changes to NoteGran. Versions follow the git tags; the format is
 
 ## [Unreleased]
 
+## [0.9.3] - 2026-12-19
+
+No changes; released with the other products at 0.9.3.
+
 ## [0.9.2] - 2026-12-08
 
 No changes; released with the other products at 0.9.2.
