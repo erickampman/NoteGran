@@ -38,6 +38,7 @@
 #include "EmbeddedResources.hpp"   // build-time: the logo's and the help page's bytes
 #include "GroupBox.hpp"
 #include "HelpButton.hpp"
+#include "uw/dgl/VersionText.hpp"   // uw-core: the version in the header
 #include "Knob.hpp"
 #include "Logo.hpp"
 #include "PopupMenu.hpp"
@@ -568,7 +569,10 @@ protected:
         fillColor(kTitle);
         const float after = text(fTitleX, 22 * s, "NoteGran ", nullptr);   // where the pen ends
         fillColor(fAccent);
-        text(after, 22 * s, nameFor(fKind), nullptr);
+        const float end = text(after, 22 * s, nameFor(fKind), nullptr);
+        // The version (uw-core's cmake/UwVersion.cmake), before Help: a dev build shows its commit.
+        DGL_NAMESPACE::uwversion::drawAt(*this, end + 10 * s, 23 * s, "v" NOTEGRAN_VERSION_DISPLAY, 12 * s,
+                                         static_cast<float>(fHelp->getAbsoluteX()) - 10 * s, kDimLabel);
     }
     void onResize(const ResizeEvent& ev) override {
         UI::onResize(ev);
