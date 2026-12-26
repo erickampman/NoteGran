@@ -5,6 +5,15 @@ All notable changes to NoteGran. Versions follow the git tags; the format is
 
 ## [Unreleased]
 
+### Changed
+
+- The editor's knobs are flat: a solid cap with a pointer, and a ring in the plugin's colour that
+  shows the value.
+- Knobs of whole numbers (Octaves, Voices, EDO, the channels) turn in whole steps, a click of the
+  wheel is one step, and the short ones have a tick at each.
+- On knobs that go below 0 (Transpose, Octave, Rotation, Scan) the ring fills from 0, which has a
+  small mark at the top.
+
 ## [0.9.5] - 2026-12-24
 
 No changes; released with the other products at 0.9.5.

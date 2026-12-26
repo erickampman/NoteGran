@@ -1,12 +1,12 @@
-// Slider.hpp — NoteGran's compact horizontal slider, for tables of settings (Grid's tiers) where a
-// knob with its own caption won't fit. The house slider (KeyboardEDO's, StageHand's faders): a
+// TableSlider.hpp — NoteGran's own compact horizontal slider, for tables of settings (Grid's tiers) where a
+// knob with its own caption won't fit. The house look (KeyboardEDO's, StageHand's faders): a
 // recessed slot lit in the accent from its rest to its value (the rest is 0 when the range
 // crosses it, else the minimum), the thumb a small glowing sphere with a white dot, and the value
 // in a dark box to its right. A drag moves it as far as the pointer moves (so a click never jumps
 // it), Shift is finer, a double-click returns to the default, and the wheel nudges it.
 
-#ifndef NOTEGRAN_SLIDER_HPP
-#define NOTEGRAN_SLIDER_HPP
+#ifndef NOTEGRAN_TABLESLIDER_HPP
+#define NOTEGRAN_TABLESLIDER_HPP
 
 #include "NanoVG.hpp"
 
@@ -16,19 +16,19 @@
 
 START_NAMESPACE_DGL
 
-class Slider : public NanoSubWidget
+class TableSlider : public NanoSubWidget
 {
 public:
     class Callback
     {
     public:
         virtual ~Callback() {}
-        virtual void sliderDragStarted(Slider* slider) = 0;
-        virtual void sliderDragFinished(Slider* slider) = 0;
-        virtual void sliderValueChanged(Slider* slider, float value) = 0;
+        virtual void sliderDragStarted(TableSlider* slider) = 0;
+        virtual void sliderDragFinished(TableSlider* slider) = 0;
+        virtual void sliderValueChanged(TableSlider* slider, float value) = 0;
     };
 
-    Slider(Widget* parent, Callback* callback)
+    TableSlider(Widget* parent, Callback* callback)
         : NanoSubWidget(parent), fCallback(callback)
     {
         fHasFont = loadSharedResources();
@@ -190,9 +190,9 @@ private:
     double      fLastX = 0.0;
     uint        fLastClick = 0;
 
-    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Slider)
+    DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(TableSlider)
 };
 
 END_NAMESPACE_DGL
 
-#endif // NOTEGRAN_SLIDER_HPP
+#endif // NOTEGRAN_TABLESLIDER_HPP

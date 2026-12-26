@@ -1,8 +1,9 @@
 // NoteGranUI.cpp — NoteGran's editors (docs/design.md, "Editors"), DPF + NanoVG, after StruckSynth's.
 //
 // One shell for the four plugins: the header (the Unlikelyware logo, "NoteGran" and the plugin's
-// name in its colour, and Help, a "?" box that opens the help page at that plugin's section), the house widget kit (Knob, Dropdown, Toggle, GroupBox, PopupMenu, copied
-// from StruckSynth; Slider, NoteGran's own), and a layout per plugin: rows of groups and views,
+// name in its colour, and Help, a "?" box that opens the help page at that plugin's section), the
+// house widget kit (uw-ui: Knob, Dropdown, Toggle, GroupBox, PopupMenu; and TableSlider,
+// NoteGran's own), and a layout per plugin: rows of groups and views,
 // each row as tall as its weight says and each item as wide as its cells. A group's slots are one
 // parameter's control each, or two swapped by a third (Density and Rate, by Sync), wrapping into
 // rows of the group's columns; Grid's tiers are a table, a column per tier and a row per setting.
@@ -34,19 +35,22 @@
 #include <vector>
 
 
-#include "Dropdown.hpp"
 #include "EmbeddedResources.hpp"   // build-time: the logo's and the help page's bytes
-#include "GroupBox.hpp"
-#include "HelpButton.hpp"
-#include "uw/dgl/VersionText.hpp"   // uw-core: the version in the header
-#include "Knob.hpp"
-#include "Logo.hpp"
-#include "PopupMenu.hpp"
 #include "ScatterEditorView.hpp"
-#include "Slider.hpp"
-#include "Toggle.hpp"
+#include "TableSlider.hpp"
 #include "Views.hpp"
 #include "plugin_gui.h"
+#include "uw/dgl/HelpWindow.hpp"    // uw-core: the help page in its own window
+#include "uw/dgl/VersionText.hpp"   // uw-core: the version in the header
+#include "uw/ui/BackingScale.hpp"
+#include "uw/ui/Dropdown.hpp"
+#include "uw/ui/GroupBox.hpp"
+#include "uw/ui/HelpButton.hpp"
+#include "uw/ui/Knob.hpp"
+#include "uw/ui/Logo.hpp"
+#include "uw/ui/PopupMenu.hpp"
+#include "uw/ui/Theme.hpp"
+#include "uw/ui/Toggle.hpp"
 
 START_NAMESPACE_DISTRHO
 
@@ -63,8 +67,9 @@ using DGL_NAMESPACE::Logo;
 using DGL_NAMESPACE::PhraseView;
 using DGL_NAMESPACE::PopupMenu;
 using DGL_NAMESPACE::ScatterEditorView;
-using DGL_NAMESPACE::Slider;
+using DGL_NAMESPACE::TableSlider;
 using DGL_NAMESPACE::Toggle;
+using DGL_NAMESPACE::uiTheme;
 
 namespace {
 
@@ -101,6 +106,7 @@ const char* helpAnchor(int kind) {
     }
 }
 const Color kWindow(26, 28, 33);
+const Color kPanel(40, 43, 50), kPanelBorder(62, 67, 77);   // the groups' charcoal
 const Color kTitle(226, 230, 236);
 const Color kLabel(176, 182, 190);
 const Color kDimLabel(104, 108, 116);
@@ -394,7 +400,7 @@ const clap_plugin_t* gCreatingFor = nullptr;
 // --- the editor --------------------------------------------------------------------------------
 
 class NoteGranUI : public UI, public Knob::Callback, public Dropdown::Callback, public Toggle::Callback,
-                   public Slider::Callback, public PopupMenu::Callback, public ScatterEditorView::Callback,
+                   public TableSlider::Callback, public PopupMenu::Callback, public ScatterEditorView::Callback,
                    public ChordCircle::Callback {
 public:
     NoteGranUI()
@@ -409,6 +415,8 @@ public:
         setGeometryConstraints(static_cast<uint>(fLayout.width * 4 / 5), static_cast<uint>(fLayout.height * 4 / 5), true,
                                false);
         fHasFont = loadSharedResources();
+        uiTheme().panel       = kPanel;   // before the first widget is made
+        uiTheme().panelBorder = kPanelBorder;
 
         fLogo = std::make_unique<Logo>(this, EmbeddedResources::Unlikelyware_Final_ColorData,
                                        EmbeddedResources::Unlikelyware_Final_ColorDataSize);
@@ -454,12 +462,7 @@ public:
             }
             fGroups.push_back(std::move(box));
         }
-        // help.md shows the logo as "Unlikelyware.png"; the window opens at this effect's section.
-        fHelp = std::make_unique<HelpButton>(this, "NoteGran Help",
-            EmbeddedResources::helpData, EmbeddedResources::helpDataSize,
-            std::vector<DGL_NAMESPACE::uwhelp::Image>{{"Unlikelyware.png", EmbeddedResources::Unlikelyware_Final_ColorData,
-                                                       EmbeddedResources::Unlikelyware_Final_ColorDataSize}},
-            helpAnchor(fKind));
+        fHelp = std::make_unique<HelpButton>(this, [this] { openHelp(); });
         fMenu = std::make_unique<PopupMenu>(this, this);   // last, so it draws on top
 
         refresh(true);
@@ -485,9 +488,9 @@ protected:
     void knobDragStarted(Knob* k) override { dragStarted(k->getId()); }
     void knobDragFinished(Knob* k) override { dragFinished(k->getId()); }
     void knobValueChanged(Knob* k, float v) override { dragged(k->getId(), v); }
-    void sliderDragStarted(Slider* s) override { dragStarted(s->getId()); }
-    void sliderDragFinished(Slider* s) override { dragFinished(s->getId()); }
-    void sliderValueChanged(Slider* s, float v) override { dragged(s->getId(), v); }
+    void sliderDragStarted(TableSlider* s) override { dragStarted(s->getId()); }
+    void sliderDragFinished(TableSlider* s) override { dragFinished(s->getId()); }
+    void sliderValueChanged(TableSlider* s, float v) override { dragged(s->getId(), v); }
     void toggleChanged(Toggle* t, bool on) override { setFromUi(t->getId(), on ? 1.0f : 0.0f); }
     void dropdownClicked(Dropdown* d) override {
         int x, y, w, h;
@@ -586,7 +589,7 @@ private:
         bool                      dragging = false;
         float                     shown    = 0.0f;
         std::unique_ptr<Knob>     knob;
-        std::unique_ptr<Slider>   slider;
+        std::unique_ptr<TableSlider> slider;
         std::unique_ptr<Dropdown> dropdown;
         std::unique_ptr<Toggle>   toggle;
         SubWidget* widget() const {
@@ -642,7 +645,7 @@ private:
             for (int i = 0; i < steps; ++i) choices.emplace_back(c.info.labels[i]);
             c.dropdown->setChoices(choices);
         } else if (inTable) {
-            c.slider = std::make_unique<Slider>(parent, this);
+            c.slider = std::make_unique<TableSlider>(parent, this);
             c.slider->setId(id);
             c.slider->setAccentColor(fAccent);
             c.slider->configure(static_cast<float>(c.info.min), static_cast<float>(c.info.max),
@@ -658,6 +661,8 @@ private:
             c.knob->configure(static_cast<float>(c.info.min), static_cast<float>(c.info.max), log,
                               static_cast<float>(c.info.def));
             c.knob->setInteger(c.info.kind == NG_PARAM_STEPPED);
+            // Transpose, Octave, Rotation, Scan: 0 at the top, the ring filling from it.
+            if (c.info.min < 0.0 && c.info.max > 0.0) c.knob->setOrigin(0.0f);
             c.knob->setFormatter(format);
         }
         return c.widget();
@@ -840,6 +845,15 @@ private:
         fCircle->setLines(lines);
     }
 
+    // The help page, in a window of its own, opened at this effect's section. help.md shows the logo
+    // as "Unlikelyware.png".
+    void openHelp() {
+        fHelpWindow.open(*this, "NoteGran Help", EmbeddedResources::helpData, EmbeddedResources::helpDataSize,
+                         {{"Unlikelyware.png", EmbeddedResources::Unlikelyware_Final_ColorData,
+                           EmbeddedResources::Unlikelyware_Final_ColorDataSize}},
+                         helpAnchor(fKind));
+    }
+
     void layout() {
         const int   W = static_cast<int>(getWidth()), H = static_cast<int>(getHeight());
         const float s = scale();
@@ -920,7 +934,7 @@ private:
     int cellsOf(int item) const {
         if (item == kMainView) return fLayout.viewCells[0];
         if (item == kSideView) return fLayout.viewCells[1];
-        return fGroups[static_cast<std::size_t>(item)]->widthInCells();
+        return fGroups[static_cast<std::size_t>(item)]->columnCount();
     }
 
     SubWidget* itemWidget(int item) const {
@@ -947,6 +961,7 @@ private:
     std::vector<int>                       fScaleSteps;         // last read: for the chord's root
     std::unique_ptr<Logo>                  fLogo;
     std::unique_ptr<HelpButton>            fHelp;
+    DGL_NAMESPACE::uwhelp::HelpOpener      fHelpWindow;   // while the editor is open
     std::unique_ptr<PopupMenu>             fMenu;
     std::array<bool, kTierCount>           fTierUsed{true, true, true, true, true};
     bool                                   fMenuScale = true;   // Chords: the scale is the menu's
@@ -984,15 +999,11 @@ struct GuiState {
 #endif
 };
 
-#ifdef __APPLE__
-extern "C" double ng_gui_backing_scale(uintptr_t nsView);   // BackingScale_mac.mm
-#endif
-
 // Host units → pixels: on macOS the backing scale of the window the editor is in now (DPF caches
 // its own once, maybe from the wrong screen); on X11 the sizes are pixels already.
 double liveScale(const GuiState* gui) {
 #ifdef __APPLE__
-    return ng_gui_backing_scale(gui->parentWindow);
+    return uw_ui_backing_scale(gui->parentWindow);
 #else
     (void)gui;
     return 1.0;

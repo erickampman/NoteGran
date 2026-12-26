@@ -72,11 +72,13 @@ The host saves every setting with its project. What you held, and Buffer's recor
 | Drag a slider (Grid's tiers) | Moves it as far as the pointer moves; a click never jumps it |
 | Shift-drag a slider | Finer |
 | Double-click a slider | Back to the default |
-| Scroll over a knob or slider | Nudges it |
+| Scroll over a knob or slider | Nudges it; a knob of whole numbers, one step per notch |
 | Click a menu | Opens its list; click a choice, or click elsewhere to close it |
 | Click a checkbox | Turns it on or off |
 
 A knob with a wide range from above zero (Density, the lengths, Duration, Window in seconds) turns on a logarithmic scale, so the low end gets as much travel as the high end.
+
+A knob of whole numbers (Octaves, Voices, EDO, the channels) turns in whole steps, with a tick at each if there are only a few. A knob that goes below 0 (Transpose, Octave, Rotation, Scan) has a small mark at 0, and its ring fills from there.
 :::
 
 </details>

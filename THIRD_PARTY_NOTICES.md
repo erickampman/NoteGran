@@ -13,7 +13,7 @@ NoteGran is MIT licensed (see the LICENSE file). Its plugins contain the compone
 | [clap-wrapper, Unlikelyware's fork](https://github.com/erickampman/clap-wrapper) | v0.16.0 + `unlikelyware` branch | MIT | builds the AUv2 plugin from the CLAP one (macOS) |
 | [AudioUnitSDK](https://github.com/apple/AudioUnitSDK) | 1.1.0 | Apache-2.0 | the AUv2 plugin on macOS; clap-wrapper downloads it when configuring |
 
-Also from Unlikelyware, under the same MIT license: uw-core.
+Also from Unlikelyware, under the same MIT license: uw-core and uw-ui.
 
 On Linux it links X11 and OpenGL, from the user's system and not included here.
 

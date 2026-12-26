@@ -521,10 +521,10 @@ Every plugin gets its own editor; the generic editors were a stopgap. Decided wi
 - **DPF for drawing only, as StruckSynth:** DGL, NanoVG and pugl (`external/dpf`, StruckSynth's pin),
   the window built by hand with `UIExporter`; the CLAP entry point stays ours. The plugin and the
   editor meet only at `src/plugin_gui.h`. macOS and Linux (X11), embedded windows only.
-- **The house widget kit**, copied from StruckSynth into `src/UI/` (Knob, Dropdown, Toggle, GroupBox,
-  PopupMenu, Logo), each change marked "NoteGran:": charcoal panels, stepped knobs, dimmed menus,
-  labels and menu choices that shrink to fit, boxes that wrap into rows and take wide slots. Plus
-  NoteGran's own compact Slider (the house slider, for tables).
+- **The house widget kit**, uw-ui (`external/uw-ui`: Knob, Dropdown, Toggle, GroupBox, PopupMenu,
+  HelpButton, Logo; until 2026-12-26 a copy of StruckSynth's in `src/UI/`), with charcoal panels. Plus
+  NoteGran's own compact TableSlider (`src/UI`, for Grid's table), which is horizontal; uw-ui's Slider
+  is a vertical fader.
 - **NoteGran's colours:** one charcoal family, an accent per plugin: Cloud steel blue, Chords
   violet, Grid amber, Burst teal.
 - **One shell** (`src/UI/NoteGranUI.cpp`): the header (logo, "NoteGran" and the plugin's name in its
@@ -607,7 +607,8 @@ NoteGran/
                          and each plugin's logic
   src/plugin.cpp         clap_entry, the factory (one descriptor per plugin), ports, params, state
   src/plugin_gui.h       the seam between the plugin and its editors
-  src/UI/                the editors: NoteGranUI.cpp and the widget kit
+  src/UI/                the editors: NoteGranUI.cpp, the views and TableSlider
+  external/uw-ui         the widget kit (submodule)
   resources/             the logo, embedded at build time
   test/                  core unit tests + a headless host test that dlopens the .clap
 ```

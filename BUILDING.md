@@ -111,6 +111,7 @@ Pass these to the first command (`cmake -B build ... -DNAME=VALUE`).
 |---|---|---|
 | `NOTEGRAN_BUILD_AUV2` | `ON` on macOS, `OFF` elsewhere | Build `NoteGran.component` through clap-wrapper: the five effects, each an AUv2 MIDI effect (`aumi`, under `nLKL`): Cloud `NGCl`, Chords `NGCh`, Grid `NGGr`, Burst `NGBs`, Buffer `NGBf`. **macOS only**: turning it on elsewhere stops the configure. The first configure downloads Apple's AudioUnitSDK; `-DAUDIOUNIT_SDK_ROOT=...` uses a local copy. |
 | `NOTEGRAN_UW_CORE_DIR` | `external/uw-core` | Build against another uw-core clone (below). |
+| `NOTEGRAN_UW_UI_DIR` | `external/uw-ui` | Build against another uw-ui clone, the same way. |
 
 clap-wrapper is Unlikelyware's fork (github.com/erickampman/clap-wrapper, `unlikelyware` branch, from
 v0.16.0), whose AUv2 asks the host for MIDI 2.0 and passes MIDI 2.0 output whole: NoteGran prefers

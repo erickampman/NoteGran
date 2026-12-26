@@ -7,7 +7,7 @@ set(CMAKE_OSX_DEPLOYMENT_TARGET 26.0 CACHE STRING "macOS 26 or later")
 set(CMAKE_OSX_ARCHITECTURES arm64 CACHE STRING "Apple Silicon only")
 project(NoteGran VERSION 0.9.5 LANGUAGES C CXX)
 if(APPLE)
-    enable_language(OBJCXX)   # DPF's DistrhoUI_macOS.mm and our BackingScale_mac.mm
+    enable_language(OBJCXX)   # DPF's DistrhoUI_macOS.mm and uw-ui's BackingScale_mac.mm
 endif()
 
 # The core will be linked into the .clap, a shared module (phase 2), so it must be
@@ -32,6 +32,12 @@ set_property(SOURCE src/UI/NoteGranUI.cpp APPEND PROPERTY COMPILE_DEFINITIONS NO
 set(UW_CORE_UMP_ONLY ON CACHE BOOL "" FORCE)
 set(UW_CORE_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory(${NOTEGRAN_UW_CORE_DIR} uw-core)
+
+# --- uw-ui (git submodule): the editor's widgets, header-only --------------------------------
+# NOTEGRAN_UW_UI_DIR points at another uw-ui clone, as NOTEGRAN_UW_CORE_DIR does. Its README has
+# the knobs' settings (UW_UI_KNOBS and so on); this uses the defaults.
+set(NOTEGRAN_UW_UI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external/uw-ui" CACHE PATH "uw-ui source")
+add_subdirectory("${NOTEGRAN_UW_UI_DIR}" "${CMAKE_BINARY_DIR}/uw-ui" EXCLUDE_FROM_ALL)
 
 # --- core: the shared note logic over uw::ump, no CLAP ----------------------------------------
 add_library(notegran_core STATIC src/core/Assigner.cpp src/core/Clock.cpp src/core/NoteSet.cpp src/core/OwnedNotes.cpp src/core/Pitch.cpp
@@ -89,13 +95,10 @@ function(notegran_add_plugin_sources TARGET_NAME)
     if(APPLE)   # clapwrapper/auv2.h: the AUv2 factory info in src/plugin.cpp
         target_include_directories(${TARGET_NAME} PRIVATE external/clap-wrapper/include)
     endif()
-    target_link_libraries(${TARGET_NAME} PRIVATE notegran_core dgl-opengl)
+    target_link_libraries(${TARGET_NAME} PRIVATE notegran_core uw::ui dgl-opengl)
     target_compile_definitions(${TARGET_NAME} PRIVATE NOTEGRAN_VERSION_STRING="${PROJECT_VERSION}"
         DISTRHO_PLUGIN_TARGET_CLAP DISTRHO_IS_STANDALONE=0)
     dpf__add_plugin_specific_ui_sources(${TARGET_NAME} FALSE)   # macOS: DistrhoUI_macOS.mm
-    if(APPLE)
-        target_sources(${TARGET_NAME} PRIVATE src/UI/BackingScale_mac.mm)   # the window's live Retina scale
-    endif()
     set_target_properties(${TARGET_NAME} PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang|AppleClang")
         # -Wall -Wextra per source rather than per target: clap-wrapper builds its own sources with
@@ -108,7 +111,7 @@ function(notegran_add_plugin_sources TARGET_NAME)
             PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Wno-pedantic;$<$<CXX_COMPILER_ID:GNU>:-Wno-cpp>")
         set_source_files_properties("${DPF_ROOT_DIR}/distrho/src/DistrhoUI.cpp"
             "${DPF_ROOT_DIR}/distrho/src/DistrhoUtils.cpp" "${DPF_ROOT_DIR}/distrho/DistrhoUI_macOS.mm"
-            src/UI/BackingScale_mac.mm TARGET_DIRECTORY ${TARGET_NAME}
+            TARGET_DIRECTORY ${TARGET_NAME}
             PROPERTIES COMPILE_OPTIONS "-Wno-pedantic;$<$<CXX_COMPILER_ID:GNU>:-Wno-cpp>")
     endif()
 endfunction()

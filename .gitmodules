@@ -12,3 +12,6 @@
 	url = https://github.com/erickampman/clap-wrapper.git
 	branch = unlikelyware
 	ignore = dirty
+[submodule "external/uw-ui"]
+	path = external/uw-ui
+	url = https://github.com/erickampman/uw-ui.git

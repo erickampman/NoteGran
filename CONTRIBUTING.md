@@ -33,12 +33,13 @@ rebuilding, quit and restart the host: a running host keeps the plugin it loaded
 - **Editor captions** are the parameters' names, shortened in `caption()` (`src/UI/NoteGranUI.cpp`)
   only where a name is too long for its cell; hosts keep the full name.
 
-## Changing uw-core or DPF
+## Changing uw-core, uw-ui or DPF
 
 UMP code comes from uw-core (`uw::ump`); NoteGran writes no UMP parsing of its own. A change it needs
 there, or in DPF, is committed and pushed first (pugl, then DPF), then the pin moves here.
 `git config push.recurseSubmodules check` makes git refuse a pin the other repo's remote doesn't
-have yet.
+have yet. The editor's widgets come from uw-ui, and a change to one
+goes there first in the same way. Grid's TableSlider is NoteGran's own.
 
 ## Third-party code and licenses
 
