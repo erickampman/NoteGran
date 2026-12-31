@@ -13,6 +13,8 @@ All notable changes to NoteGran. Versions follow the git tags; the format is
   wheel is one step, and the short ones have a tick at each.
 - On knobs that go below 0 (Transpose, Octave, Rotation, Scan) the ring fills from 0, which has a
   small mark at the top.
+- The shared editor code (uw-ui) is updated to the version the other products use. It changes nothing
+  else in this editor.
 
 ## [0.9.5] - 2026-12-24
 
