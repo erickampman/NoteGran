@@ -5,6 +5,8 @@ All notable changes to NoteGran. Versions follow the git tags; the format is
 
 ## [Unreleased]
 
+## [0.9.6] - 2027-01-01
+
 ### Changed
 
 - The editor's knobs are flat: a solid cap with a pointer, and a ring in the plugin's colour that
