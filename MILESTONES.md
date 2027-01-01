@@ -74,4 +74,9 @@
 - [ ] Glides: each grain bends with MIDI 2.0 per-note pitch bend over its life
 - [ ] Modal quantize: grains on the partial ratios of struck materials (pairs with StruckSynth)
 - [ ] Chords: Inversion Nearest (voice leading), chord shapes (4:5:6:7, neutral triads), related chords
+- [ ] Chords: Slop, after 0.9.6 (2026-12-31): spread a chord's notes over a few milliseconds instead of
+  sending them at once. Notes struck together sum in phase in the struck synths, so a three-note chord's
+  strike peaks about 9 dB above one note's and pushes into their output's soft knee; a little spread
+  softens that, and adds a little human feel, as a player's fingers never land together. Random within
+  the amount, or in order as a strum
 - [ ] Native EDO scales (MOS) beside the familiar ones
